@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopEase – Complete E-commerce</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    body{background:#f5f7fa;color:#333}
+
+    /* HEADER */
+    header{background:#0f172a;color:#fff;padding:14px 30px;display:flex;align-items:center;justify-content:space-between}
+    header h1{font-size:22px}
+    nav a{color:#fff;margin:0 12px;text-decoration:none;font-size:15px}
+    nav a:hover{text-decoration:underline}
+
+    /* SEARCH */
+    .search-bar{padding:20px;background:#fff;display:flex;justify-content:center;gap:10px}
+    .search-bar input{width:60%;padding:10px;border:1px solid #ccc;border-radius:6px}
+    .search-bar button{padding:10px 20px;border:none;background:#4f46e5;color:#fff;border-radius:6px;cursor:pointer}
+
+    /* SECTIONS */
+    section{padding:50px 30px}
+    section h2{text-align:center;margin-bottom:30px;font-size:28px}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px}
+    .card{background:#fff;padding:20px;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.1);text-align:center}
+    .card img{width:100%;border-radius:8px;margin-bottom:10px}
+    .card button{margin-top:10px;padding:8px 16px;border:none;border-radius:5px;background:#4f46e5;color:#fff;cursor:pointer}
+
+    /* CATEGORY TAGS */
+    .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+    .tag{background:#e0e7ff;padding:8px 14px;border-radius:20px;cursor:pointer}
+
+    footer{background:#0f172a;color:#fff;text-align:center;padding:20px;margin-top:40px}
+
+    @media(max-width:768px){.search-bar input{width:90%}}
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>ShopEase</h1>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#mall">Mall</a>
+    <a href="#videos">Video Finds</a>
+    <a href="#orders">My Orders</a>
+    <a href="#wishlist">Wishlist</a>
+  </nav>
+</header>
+
+<!-- SEARCH -->
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search products, brands, categories..." />
+  <button onclick="searchProduct()">Search</button>
+</div>
+
+<!-- HOME / FEATURED -->
+<section id="home">
+  <h2>Trending Products</h2>
+  <div class="grid">
+    <div class="card"><img src="https://via.placeholder.com/250"><h3>Smart Watch</h3><p>₹4,999</p><button onclick="addToWishlist('Smart Watch')">♡ Wishlist</button></div>
+    <div class="card"><img src="https://via.placeholder.com/250"><h3>Headphones</h3><p>₹2,999</p><button onclick="addToWishlist('Headphones')">♡ Wishlist</button></div>
+    <div class="card"><img src="https://via.placeholder.com/250"><h3>Sneakers</h3><p>₹3,499</p><button onclick="addToWishlist('Sneakers')">♡ Wishlist</button></div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <h2>All Categories</h2>
+  <div class="tags">
+    <div class="tag">Men</div>
+    <div class="tag">Women</div>
+    <div class="tag">Kids</div>
+    <div class="tag">Electronics</div>
+    <div class="tag">Fashion</div>
+    <div class="tag">Home & Kitchen</div>
+    <div class="tag">Beauty</div>
+  </div>
+</section>
+
+<!-- MALL -->
+<section id="mall">
+  <h2>Mall Brands</h2>
+  <div class="grid">
+    <div class="card"><h3>Nike</h3><p>Official Brand Store</p></div>
+    <div class="card"><h3>Samsung</h3><p>Top Electronics</p></div>
+    <div class="card"><h3>Apple</h3><p>Premium Store</p></div>
+  </div>
+</section>
+
+<!-- VIDEO FINDS -->
+<section id="videos">
+  <h2>Video Finds</h2>
+  <div class="grid">
+    <div class="card"><p>🎥 Product Review Video</p><button onclick="alert('Playing Video')">Watch</button></div>
+    <div class="card"><p>🎥 Trending Fashion Reel</p><button onclick="alert('Playing Video')">Watch</button></div>
+  </div>
+</section>
+
+<!-- MY ORDERS -->
+<section id="orders">
+  <h2>My Orders</h2>
+  <div class="grid">
+    <div class="card"><h3>Order #12345</h3><p>Status: Delivered</p></div>
+    <div class="card"><h3>Order #67890</h3><p>Status: In Transit</p></div>
+  </div>
+</section>
+
+<!-- WISHLIST -->
+<section id="wishlist">
+  <h2>Your Wishlist</h2>
+  <p style="text-align:center">Items you like will appear here ❤️</p>
+</section>
+
+<footer>
+  <p>© 2026 ShopEase | Happy Shopping</p>
+</footer>
+
+<script>
+  function addToWishlist(item){alert(item+' added to wishlist ❤️')}
+  function searchProduct(){
+    let q=document.getElementById('searchInput').value;
+    alert('Searching for: '+q);
+  }
+</script>
+
+</body>
+</html>

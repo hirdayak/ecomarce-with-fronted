@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNAPSE — AI Healthcare Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ══════════════════════════════════════════════
+   SYNAPSE — CLINICAL FUTURISM DESIGN SYSTEM
+   Color: Deep navy + Bioluminescent green + Crimson
+   Fonts: Josefin Sans + IBM Plex Mono + Fraunces
+══════════════════════════════════════════════ */
+:root {
+  --bg:     #050C1A;
+  --bg2:    #091222;
+  --sur:    #0D1A30;
+  --sur2:   #112038;
+  --bord:   rgba(0,255,136,0.1);
+  --bord2:  rgba(0,255,136,0.2);
+  --g:      #00FF88;
+  --g2:     #00CC6A;
+  --g3:     #00994F;
+  --red:    #FF3B6B;
+  --gold:   #FFB800;
+  --blue:   #00C8FF;
+  --text:   #EDF4FF;
+  --t2:     #7A93C4;
+  --t3:     #3E567A;
+  --glow:   0 0 40px rgba(0,255,136,0.15);
+  --rglow:  0 0 30px rgba(255,59,107,0.2);
+  --shadow: 0 20px 60px rgba(0,0,0,0.5);
+  --mono: 'IBM Plex Mono', monospace;
+  --head: 'Josefin Sans', sans-serif;
+  --serif: 'Fraunces', serif;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--head);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+/* Custom cursor */
+body * { cursor: default; }
+a, button, [onclick], .nav-item, .card-hover { cursor: pointer !important; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--g3); border-radius: 2px; }
+
+/* ── KEYFRAMES ── */
+@keyframes ecg {
+  0%   { stroke-dashoffset: 1000; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.3 } }
+@keyframes scan {
+  0%   { top: 0; opacity: 0.6; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(24px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes slideRight {
+  from { opacity:0; transform:translateX(-20px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+@keyframes glow-pulse {
+  0%,100% { box-shadow: 0 0 8px rgba(0,255,136,0.2); }
+  50%      { box-shadow: 0 0 24px rgba(0,255,136,0.5); }
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes counter { from { opacity:0; } to { opacity:1; } }
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+@keyframes toast-in {
+  from { opacity:0; transform:translateX(40px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+
+/* ── HEXAGONAL GRID BG ── */
+.hex-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle at 15% 25%, rgba(0,255,136,0.04) 0%, transparent 40%),
+    radial-gradient(circle at 85% 75%, rgba(0,200,255,0.03) 0%, transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(255,59,107,0.03) 0%, transparent 40%);
+  background-size: 100% 100%;
+}
+.hex-bg::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='104'%3E%3Cpolygon points='30,2 58,17 58,47 30,62 2,47 2,17' fill='none' stroke='rgba(0,255,136,0.04)' stroke-width='1'/%3E%3Cpolygon points='30,62 58,77 58,107 30,122 2,107 2,77' fill='none' stroke='rgba(0,255,136,0.04)' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 60px 104px;
+}
+
+/* ── TOAST ── */
+#toasts {
+  position: fixed; top: 20px; right: 20px; z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--sur2); border: 1px solid var(--bord2);
+  border-left: 3px solid var(--g);
+  padding: 12px 18px; border-radius: 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.3px;
+  box-shadow: var(--shadow); animation: toast-in 0.3s ease;
+  min-width: 260px; display: flex; align-items: center; gap: 10px;
+}
+.toast.err  { border-left-color: var(--red); }
+.toast.warn { border-left-color: var(--gold); }
+
+/* ══════════ LOGIN PAGE ══════════ */
+#loginPage {
+  min-height: 100vh; display: flex; align-items: center;
+  justify-content: center; position: relative; overflow: hidden;
+}
+.login-left {
+  flex: 1; padding: 60px; display: flex; flex-direction: column;
+  justify-content: center; position: relative;
+}
+.login-right {
+  width: 480px; padding: 60px; display: flex; flex-direction: column;
+  justify-content: center; border-left: 1px solid var(--bord);
+  background: rgba(9,18,34,0.6); backdrop-filter: blur(20px);
+  position: relative; z-index: 1;
+}
+.login-brand {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 40px;
+}
+.brand-mark {
+  width: 52px; height: 52px; position: relative;
+  animation: float 4s ease-in-out infinite;
+}
+.brand-mark svg { width: 100%; height: 100%; }
+.brand-name {
+  font-family: var(--serif); font-size: 36px; font-weight: 900;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, var(--g), var(--blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.brand-tagline {
+  font-size: 11px; font-family: var(--mono); color: var(--t2);
+  letter-spacing: 2px; text-transform: uppercase; margin-top: -36px;
+  padding-left: 66px;
+}
+.login-hero-title {
+  font-family: var(--serif); font-size: 52px; font-weight: 700;
+  line-height: 1.1; margin-bottom: 20px;
+  background: linear-gradient(135deg, #fff 0%, var(--t2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.login-hero-title em { font-style: italic; color: var(--g); -webkit-text-fill-color: var(--g); }
+.login-hero-sub {
+  font-size: 14px; color: var(--t2); line-height: 1.8; max-width: 400px;
+}
+/* ECG SVG line */
+.ecg-container {
+  position: absolute; bottom: 40px; left: 0; right: 0;
+  height: 60px; overflow: hidden; opacity: 0.4;
+}
+.ecg-path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: ecg 3s linear infinite;
+}
+/* Stats row */
+.login-stats {
+  display: flex; gap: 32px; margin-top: 40px;
+}
+.lstat { }
+.lstat-val {
+  font-family: var(--mono); font-size: 26px; font-weight: 600;
+  color: var(--g);
+}
+.lstat-lbl { font-size: 11px; color: var(--t3); margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; }
+
+/* Role selector */
+.role-sel {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 8px; margin-bottom: 28px;
+}
+.role-btn {
+  padding: 12px 8px; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--bord); border-radius: 10px;
+  text-align: center; cursor: pointer !important;
+  transition: all 0.3s; font-family: var(--head);
+}
+.role-btn:hover { border-color: var(--bord2); background: rgba(0,255,136,0.05); }
+.role-btn.active {
+  background: rgba(0,255,136,0.1); border-color: var(--g);
+  box-shadow: 0 0 20px rgba(0,255,136,0.15);
+}
+.role-icon { font-size: 22px; margin-bottom: 6px; }
+.role-name { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; }
+.login-form h2 {
+  font-family: var(--serif); font-size: 28px; margin-bottom: 8px;
+}
+.login-form p { font-size: 13px; color: var(--t2); margin-bottom: 28px; }
+.fi { margin-bottom: 16px; }
+.fi label {
+  display: block; font-size: 10px; font-weight: 600;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--t3);
+  margin-bottom: 8px; font-family: var(--mono);
+}
+.fi input {
+  width: 100%; padding: 13px 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--bord); border-radius: 10px;
+  color: var(--text); font-size: 13px; font-family: var(--head);
+  outline: none; transition: all 0.3s; letter-spacing: 0.3px;
+}
+.fi input:focus { border-color: var(--g); box-shadow: 0 0 0 3px rgba(0,255,136,0.08); }
+.fi input::placeholder { color: var(--t3); }
+.btn-login-main {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--g), var(--g2));
+  border: none; border-radius: 10px;
+  color: #030A12; font-size: 14px; font-weight: 700;
+  font-family: var(--head); letter-spacing: 1.5px;
+  text-transform: uppercase; cursor: pointer !important;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.btn-login-main::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite;
+}
+.btn-login-main:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,255,136,0.4); }
+.login-hint { text-align: center; margin-top: 16px; font-size: 11px; color: var(--t3); font-family: var(--mono); }
+
+/* ══════════ APP SHELL ══════════ */
+#app { display: none; height: 100vh; overflow: hidden; position: relative; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 240px; background: var(--bg2);
+  border-right: 1px solid var(--bord);
+  display: flex; flex-direction: column;
+  z-index: 100; overflow-y: auto;
+}
+.sb-brand {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--bord);
+  display: flex; align-items: center; gap: 12px;
+}
+.sb-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--g), var(--blue));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.sb-brand-name {
+  font-family: var(--serif); font-size: 20px; font-weight: 900;
+  background: linear-gradient(135deg, var(--g), var(--blue));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.sb-brand-sub { font-size: 9px; font-family: var(--mono); color: var(--t3); letter-spacing: 1.5px; text-transform: uppercase; }
+
+.user-pill {
+  margin: 14px 16px;
+  padding: 12px 14px;
+  background: rgba(0,255,136,0.05);
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  display: flex; align-items: center; gap: 10px;
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+.user-av {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+  font-family: var(--mono);
+}
+.user-av.green { background: rgba(0,255,136,0.2); color: var(--g); }
+.user-av.blue  { background: rgba(0,200,255,0.2); color: var(--blue); }
+.user-av.red   { background: rgba(255,59,107,0.2); color: var(--red); }
+.user-nm { font-size: 13px; font-weight: 600; }
+.user-rl { font-size: 10px; color: var(--t3); font-family: var(--mono); letter-spacing: 0.5px; }
+.online-dot {
+  width: 7px; height: 7px; background: var(--g);
+  border-radius: 50%; margin-left: auto; flex-shrink: 0;
+  animation: blink 2s ease-in-out infinite;
+}
+
+.nav-cat { padding: 14px 18px 6px; font-size: 9px; font-family: var(--mono); color: var(--t3); letter-spacing: 2px; text-transform: uppercase; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 16px; margin: 2px 8px;
+  border-radius: 10px; cursor: pointer !important;
+  color: var(--t2); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.5px; transition: all 0.25s;
+  position: relative; text-transform: uppercase;
+}
+.nav-item:hover { background: rgba(0,255,136,0.06); color: var(--text); }
+.nav-item.active {
+  background: rgba(0,255,136,0.1);
+  color: var(--g);
+  border: 1px solid rgba(0,255,136,0.2);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute; left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 50%;
+  background: var(--g); border-radius: 0 2px 2px 0;
+}
+.nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--red);
+  color: #fff; font-size: 9px; font-weight: 700;
+  padding: 2px 6px; border-radius: 50px;
+  font-family: var(--mono);
+}
+.nav-badge.green { background: var(--g); color: #030A12; }
+.sb-bottom {
+  margin-top: auto; padding: 14px; border-top: 1px solid var(--bord);
+}
+.btn-logout {
+  width: 100%; padding: 10px;
+  background: rgba(255,59,107,0.08);
+  border: 1px solid rgba(255,59,107,0.2);
+  color: var(--red); border-radius: 10px;
+  font-size: 11px; font-weight: 700; cursor: pointer !important;
+  font-family: var(--head); letter-spacing: 1px; text-transform: uppercase;
+  transition: all 0.3s;
+}
+.btn-logout:hover { background: rgba(255,59,107,0.18); }
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; left: 240px; top: 0; right: 0;
+  height: 62px; background: rgba(9,18,34,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--bord);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; z-index: 50;
+}
+.tb-left { display: flex; align-items: center; gap: 14px; }
+.tb-title { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.tb-sep { width: 1px; height: 20px; background: var(--bord); }
+.tb-sub { font-size: 11px; font-family: var(--mono); color: var(--t3); letter-spacing: 0.5px; }
+.tb-right { display: flex; align-items: center; gap: 12px; }
+/* ECG in topbar */
+.tb-ecg { width: 120px; height: 30px; opacity: 0.5; }
+.tb-search {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--bord); border-radius: 8px;
+  padding: 7px 12px;
+}
+.tb-search input {
+  background: none; border: none; color: var(--text);
+  font-size: 12px; font-family: var(--head); outline: none;
+  width: 160px; letter-spacing: 0.3px;
+}
+.tb-search input::placeholder { color: var(--t3); }
+.tb-btn {
+  width: 34px; height: 34px; border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--bord);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; cursor: pointer !important; transition: all 0.25s;
+  position: relative;
+}
+.tb-btn:hover { border-color: var(--bord2); background: rgba(0,255,136,0.08); }
+.tb-badge {
+  position: absolute; top: 3px; right: 3px;
+  width: 8px; height: 8px; background: var(--red);
+  border-radius: 50%; border: 1.5px solid var(--bg2);
+}
+
+/* ── MAIN CONTENT ── */
+.main {
+  margin-left: 240px; margin-top: 62px;
+  height: calc(100vh - 62px); overflow-y: auto;
+  padding: 24px 28px;
+  position: relative; z-index: 1;
+}
+.page { display: none; animation: fadeUp 0.4s ease; }
+.page.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--sur);
+  border: 1px solid var(--bord);
+  border-radius: 14px; padding: 20px;
+  position: relative; overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.card.card-hover:hover { border-color: var(--bord2); transform: translateY(-2px); }
+.card-glow {
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--g), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.card.card-hover:hover .card-glow { opacity: 1; }
+
+/* ── PAGE HEADER ── */
+.pg-hdr {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; margin-bottom: 24px;
+}
+.pg-title { font-family: var(--serif); font-size: 24px; font-weight: 700; }
+.pg-sub { font-size: 11px; font-family: var(--mono); color: var(--t3); margin-top: 4px; letter-spacing: 0.5px; }
+
+/* ── STAT CARDS ── */
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--sur); border: 1px solid var(--bord);
+  border-radius: 14px; padding: 18px 20px;
+  position: relative; overflow: hidden;
+  transition: all 0.3s;
+}
+.stat-card:hover { border-color: var(--bord2); transform: translateY(-3px); }
+.stat-card::after {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 60px; height: 60px; border-radius: 50%;
+  transform: translate(20px,-20px); opacity: 0.08;
+}
+.stat-card.sg::after { background: var(--g); }
+.stat-card.sr::after { background: var(--red); }
+.stat-card.sb::after { background: var(--blue); }
+.stat-card.so::after { background: var(--gold); }
+/* scan line */
+.stat-card::before {
+  content: '';
+  position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0,255,136,0.6), transparent);
+  animation: scan 4s ease-in-out infinite;
+}
+.si {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 12px;
+}
+.stat-card.sg .si { background: rgba(0,255,136,0.1); }
+.stat-card.sr .si { background: rgba(255,59,107,0.1); }
+.stat-card.sb .si { background: rgba(0,200,255,0.1); }
+.stat-card.so .si { background: rgba(255,184,0,0.1); }
+.sv {
+  font-family: var(--mono); font-size: 28px; font-weight: 600;
+  margin-bottom: 2px;
+}
+.stat-card.sg .sv { color: var(--g); }
+.stat-card.sr .sv { color: var(--red); }
+.stat-card.sb .sv { color: var(--blue); }
+.stat-card.so .sv { color: var(--gold); }
+.sl { font-size: 11px; color: var(--t3); text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); }
+.sc { font-size: 10px; font-weight: 600; margin-top: 6px; font-family: var(--mono); }
+.sc.up { color: var(--g); }
+.sc.dn { color: var(--red); }
+
+/* ── TABLES ── */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 10px 14px; font-size: 9px; font-weight: 700;
+  color: var(--t3); text-transform: uppercase; letter-spacing: 1.5px;
+  text-align: left; border-bottom: 1px solid var(--bord);
+  font-family: var(--mono);
+}
+tbody tr { border-bottom: 1px solid rgba(255,255,255,0.03); transition: background 0.2s; }
+tbody tr:hover { background: rgba(0,255,136,0.03); }
+tbody td { padding: 12px 14px; font-size: 13px; color: var(--t2); }
+tbody td:first-child { color: var(--text); font-weight: 500; }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 50px;
+  font-size: 10px; font-weight: 700; font-family: var(--mono);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.tg { background: rgba(0,255,136,0.1); color: var(--g); border: 1px solid rgba(0,255,136,0.2); }
+.tr { background: rgba(255,59,107,0.1); color: var(--red); border: 1px solid rgba(255,59,107,0.2); }
+.tb { background: rgba(0,200,255,0.1); color: var(--blue); border: 1px solid rgba(0,200,255,0.2); }
+.to { background: rgba(255,184,0,0.1); color: var(--gold); border: 1px solid rgba(255,184,0,0.2); }
+
+/* ── BTNS ── */
+.btn {
+  padding: 9px 18px; border-radius: 9px;
+  font-size: 11px; font-weight: 700; cursor: pointer !important;
+  font-family: var(--head); border: none; transition: all 0.3s;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-g { background: linear-gradient(135deg,var(--g),var(--g2)); color: #030A12; }
+.btn-g:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,255,136,0.35); }
+.btn-o { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--bord); }
+.btn-o:hover { border-color: var(--bord2); background: rgba(0,255,136,0.06); color: var(--g); }
+.btn-r { background: rgba(255,59,107,0.1); color: var(--red); border: 1px solid rgba(255,59,107,0.2); }
+.btn-r:hover { background: rgba(255,59,107,0.2); }
+.btn-sm { padding: 6px 12px; font-size: 10px; }
+.icon-btn {
+  width: 30px; height: 30px; border-radius: 7px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--bord);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer !important; transition: all 0.2s;
+}
+.icon-btn:hover { border-color: var(--bord2); background: rgba(0,255,136,0.08); }
+
+/* ── MODAL ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+  z-index: 500; display: none; align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--sur2); border: 1px solid var(--bord2);
+  border-radius: 18px; padding: 28px;
+  width: 520px; max-height: 88vh; overflow-y: auto;
+  box-shadow: var(--shadow), 0 0 60px rgba(0,255,136,0.08);
+  animation: fadeUp 0.3s ease;
+  position: relative;
+}
+.modal::before {
+  content: '';
+  position: absolute; top: 0; left: 20%; right: 20%;
+  height: 1px; background: linear-gradient(90deg,transparent,var(--g),transparent);
+}
+.modal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.modal-ttl { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.modal-x {
+  width: 30px; height: 30px; border-radius: 7px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--bord);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; cursor: pointer !important; color: var(--t2); transition: all 0.2s;
+}
+.modal-x:hover { border-color: var(--red); color: var(--red); }
+.fg { margin-bottom: 14px; }
+.fg label {
+  display: block; font-size: 9px; font-weight: 700; color: var(--t3);
+  text-transform: uppercase; letter-spacing: 2px; margin-bottom: 7px;
+  font-family: var(--mono);
+}
+.fg input, .fg select, .fg textarea {
+  width: 100%; padding: 10px 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--bord); border-radius: 9px;
+  color: var(--text); font-size: 13px; font-family: var(--head);
+  outline: none; transition: all 0.3s; letter-spacing: 0.3px;
+}
+.fg input:focus, .fg select:focus, .fg textarea:focus { border-color: var(--g); box-shadow: 0 0 0 3px rgba(0,255,136,0.08); }
+.fg input::placeholder, .fg textarea::placeholder { color: var(--t3); }
+.fg select option { background: var(--sur2); }
+.fg textarea { resize: vertical; min-height: 80px; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--bord); }
+
+/* ── PROGRESS ── */
+.pbar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+.pfill { height: 100%; border-radius: 2px; transition: width 1.5s ease; }
+
+/* ── VITALS CHART CARD ── */
+.vital-card {
+  background: var(--sur);
+  border: 1px solid var(--bord); border-radius: 14px; padding: 18px;
+  position: relative; overflow: hidden;
+}
+.vital-label { font-size: 10px; font-family: var(--mono); color: var(--t3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; }
+.vital-val { font-family: var(--mono); font-size: 24px; font-weight: 600; }
+.vital-unit { font-size: 11px; color: var(--t3); margin-left: 4px; }
+.vital-status { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.vital-status.normal { background: var(--g); animation: blink 1.8s ease-in-out infinite; }
+.vital-status.warning { background: var(--gold); animation: blink 1.2s ease-in-out infinite; }
+.vital-status.critical { background: var(--red); animation: blink 0.6s ease-in-out infinite; }
+
+/* ── AI DIAGNOSIS SECTION ── */
+.ai-chat { display: flex; flex-direction: column; height: calc(100vh - 220px); }
+.ai-header {
+  background: linear-gradient(135deg, rgba(0,255,136,0.06), rgba(0,200,255,0.04));
+  border: 1px solid var(--bord); border-radius: 14px;
+  padding: 20px 24px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 16px;
+}
+.ai-orb {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--g), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; position: relative; flex-shrink: 0;
+}
+.ai-orb::after {
+  content: '';
+  position: absolute; inset: -4px;
+  border-radius: 50%; border: 1px solid rgba(0,255,136,0.3);
+  animation: pulse-ring 2s ease-out infinite;
+}
+.ai-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px; margin-bottom: 16px; }
+.ai-msg { max-width: 80%; display: flex; gap: 10px; }
+.ai-msg.usr { align-self: flex-end; flex-direction: row-reverse; }
+.ai-bubble {
+  padding: 12px 16px; border-radius: 14px;
+  font-size: 13px; line-height: 1.7;
+}
+.ai-msg.bot .ai-bubble {
+  background: var(--sur2); border: 1px solid var(--bord);
+  border-radius: 4px 14px 14px 14px; color: var(--text);
+}
+.ai-msg.usr .ai-bubble {
+  background: linear-gradient(135deg,var(--g),var(--g2));
+  color: #030A12; border-radius: 14px 4px 14px 14px;
+  font-weight: 600;
+}
+.ai-msg-time { font-size: 9px; color: var(--t3); margin-top: 4px; font-family: var(--mono); align-self: flex-end; }
+.ai-input-wrap { display: flex; gap: 10px; }
+.ai-inp {
+  flex: 1; background: var(--sur2); border: 1px solid var(--bord);
+  border-radius: 12px; padding: 13px 18px;
+  color: var(--text); font-size: 13px; font-family: var(--head);
+  outline: none; transition: border-color 0.3s; letter-spacing: 0.3px;
+}
+.ai-inp:focus { border-color: var(--g); }
+.ai-inp::placeholder { color: var(--t3); }
+.ai-send {
+  width: 46px; height: 46px; border-radius: 12px;
+  background: linear-gradient(135deg,var(--g),var(--g2));
+  border: none; cursor: pointer !important; font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.3s;
+}
+.ai-send:hover { transform: scale(1.08) rotate(5deg); }
+.typing-dots { display: flex; gap: 4px; padding: 12px 16px; }
+.typing-dots span {
+  width: 6px; height: 6px; background: var(--t3);
+  border-radius: 50%; animation: blink 0.8s ease-in-out infinite;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+.quick-syms {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.qsym {
+  padding: 5px 12px; background: rgba(0,255,136,0.05);
+  border: 1px solid var(--bord); border-radius: 50px;
+  font-size: 11px; cursor: pointer !important; transition: all 0.2s;
+  color: var(--t2); font-family: var(--head);
+}
+.qsym:hover { border-color: var(--g); color: var(--g); background: rgba(0,255,136,0.1); }
+
+/* ── APPOINTMENTS CALENDAR ── */
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7,1fr); gap: 6px;
+  margin-bottom: 20px;
+}
+.cal-hdr { text-align: center; font-size: 9px; font-family: var(--mono); color: var(--t3); padding: 8px; letter-spacing: 1px; text-transform: uppercase; }
+.cal-day {
+  background: rgba(255,255,255,0.02); border: 1px solid var(--bord);
+  border-radius: 9px; padding: 8px 6px; min-height: 56px;
+  font-size: 12px; cursor: pointer !important; transition: all 0.2s;
+}
+.cal-day:hover { border-color: var(--bord2); }
+.cal-day.today { border-color: var(--g); background: rgba(0,255,136,0.06); }
+.cal-day.has-apt { border-color: rgba(0,200,255,0.3); }
+.cal-day-n { font-family: var(--mono); font-weight: 600; margin-bottom: 3px; }
+.apt-dot { width: 5px; height: 5px; background: var(--blue); border-radius: 50%; display: inline-block; }
+
+/* ── PHARMACY ── */
+.drug-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.drug-card {
+  background: var(--sur); border: 1px solid var(--bord);
+  border-radius: 12px; padding: 16px; transition: all 0.3s; cursor: pointer !important;
+  position: relative; overflow: hidden;
+}
+.drug-card:hover { border-color: var(--bord2); transform: translateY(-2px); }
+.drug-icon { font-size: 28px; margin-bottom: 10px; }
+.drug-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.drug-class { font-size: 10px; color: var(--t3); font-family: var(--mono); letter-spacing: 0.5px; }
+.drug-stock { margin-top: 12px; }
+.drug-stock-label { font-size: 9px; color: var(--t3); font-family: var(--mono); margin-bottom: 4px; display: flex; justify-content: space-between; }
+
+/* ── ANALYTICS ── */
+.analytics-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+/* PROFILE CARD */
+.profile-big {
+  background: linear-gradient(135deg, rgba(0,255,136,0.06), rgba(0,200,255,0.04));
+  border: 1px solid var(--bord); border-radius: 16px; padding: 28px;
+  display: flex; align-items: center; gap: 24px; margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.profile-big::after {
+  content: '';
+  position: absolute; right: -20px; top: -20px;
+  width: 120px; height: 120px;
+  border-radius: 50%; opacity: 0.04;
+  background: radial-gradient(var(--g), transparent);
+}
+.p-big-av {
+  width: 80px; height: 80px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 30px; font-weight: 700;
+  border: 2px solid rgba(0,255,136,0.3); flex-shrink: 0;
+  background: rgba(0,255,136,0.08); color: var(--g);
+}
+</style>
+</head>
+<body>
+<div class="hex-bg"></div>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginPage" style="min-height:100vh;display:flex;position:relative;overflow:hidden;">
+  <div class="hex-bg"></div>
+
+  <!-- Left branding -->
+  <div class="login-left" style="flex:1;padding:60px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:1;">
+    <div class="login-brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 52 52" fill="none">
+          <circle cx="26" cy="26" r="24" stroke="url(#lg1)" stroke-width="1.5"/>
+          <path d="M8 26h8l4-10 6 20 4-14 4 8 4-4h6" stroke="url(#lg1)" stroke-width="2" stroke-linecap="round"/>
+          <defs><linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00FF88"/><stop offset="100%" stop-color="#00C8FF"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">SYNAPSE</div>
+      </div>
+    </div>
+    <div class="brand-tagline">AI Healthcare Intelligence — v3.0</div>
+
+    <div style="margin-top:40px;">
+      <div class="login-hero-title">Diagnose.<br><em>Predict.</em><br>Heal.</div>
+      <div class="login-hero-sub" style="margin-top:16px;">
+        SYNAPSE harnesses cutting-edge AI to give doctors real-time diagnostic support, intelligent patient monitoring, and predictive health analytics — all in one platform.
+      </div>
+    </div>
+
+    <div class="login-stats">
+      <div class="lstat"><div class="lstat-val">98.4%</div><div class="lstat-lbl">Diagnosis Accuracy</div></div>
+      <div class="lstat"><div class="lstat-val">2.3s</div><div class="lstat-lbl">Avg Response Time</div></div>
+      <div class="lstat"><div class="lstat-val">1.2M+</div><div class="lstat-lbl">Cases Processed</div></div>
+    </div>
+
+    <!-- Animated ECG -->
+    <div class="ecg-container">
+      <svg width="100%" height="60" viewBox="0 0 800 60" preserveAspectRatio="none">
+        <path class="ecg-path" d="M0,30 L80,30 L100,30 L110,5 L120,55 L130,30 L150,30 L160,30 L180,30 L200,30 L210,30 L220,15 L230,45 L240,30 L260,30 L280,30 L300,30 L310,30 L320,8 L330,52 L340,30 L360,30 L380,30 L400,30 L410,30 L420,12 L430,48 L440,30 L460,30 L480,30 L500,30 L510,30 L520,6 L530,54 L540,30 L560,30 L580,30 L600,30 L610,30 L620,10 L630,50 L640,30 L660,30 L680,30 L700,30 L710,30 L720,7 L730,53 L740,30 L760,30 L780,30 L800,30"
+          stroke="url(#lg2)" stroke-width="1.5" fill="none"
+          stroke-dasharray="1000" stroke-dashoffset="1000"
+          style="animation:ecg 3s linear infinite">
+        </path>
+        <defs><linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(0,255,136,0)"/><stop offset="50%" stop-color="#00FF88"/><stop offset="100%" stop-color="rgba(0,255,136,0)"/></linearGradient></defs>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Right login form -->
+  <div class="login-right" style="z-index:1;">
+    <div class="login-form">
+      <h2 style="font-family:'Fraunces',serif;font-size:28px;margin-bottom:6px;">Welcome back</h2>
+      <p style="font-size:12px;color:var(--t2);margin-bottom:28px;font-family:var(--mono);">Select your role and sign in to continue</p>
+
+      <div class="role-sel">
+        <div class="role-btn active" onclick="setRole('admin',this)">
+          <div class="role-icon">🏥</div>
+          <div class="role-name" style="color:var(--t2);">Admin</div>
+        </div>
+        <div class="role-btn" onclick="setRole('doctor',this)">
+          <div class="role-icon">🩺</div>
+          <div class="role-name" style="color:var(--t2);">Doctor</div>
+        </div>
+        <div class="role-btn" onclick="setRole('nurse',this)">
+          <div class="role-icon">💊</div>
+          <div class="role-name" style="color:var(--t2);">Nurse</div>
+        </div>
+      </div>
+
+      <div class="fi">
+        <label>Email Address</label>
+        <input type="email" id="lEmail" value="admin@synapse.health" placeholder="your@hospital.com">
+      </div>
+      <div class="fi">
+        <label>Password</label>
+        <input type="password" id="lPass" value="synapse123" placeholder="••••••••••">
+      </div>
+
+      <button class="btn-login-main" onclick="doLogin()">◉ Access SYNAPSE</button>
+      <div class="login-hint">// credentials pre-filled — click to proceed</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-mark">⚕</div>
+      <div>
+        <div class="sb-brand-name">SYNAPSE</div>
+        <div class="sb-brand-sub">AI Healthcare</div>
+      </div>
+    </div>
+
+    <div class="user-pill">
+      <div class="user-av green" id="sbAv">A</div>
+      <div>
+        <div class="user-nm" id="sbNm">Dr. Admin</div>
+        <div class="user-rl" id="sbRl">SYSTEM_ADMIN</div>
+      </div>
+      <div class="online-dot"></div>
+    </div>
+
+    <div class="nav-cat">Core</div>
+    <div class="nav-item active" onclick="showPg('dashboard',this)"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="nav-item" onclick="showPg('patients',this)"><span class="nav-icon">🧑‍⚕️</span>Patients<span class="nav-badge green" id="ptBadge">0</span></div>
+    <div class="nav-item" onclick="showPg('doctors',this)"><span class="nav-icon">🩺</span>Doctors</div>
+
+    <div class="nav-cat">Clinical</div>
+    <div class="nav-item" onclick="showPg('vitals',this)"><span class="nav-icon">❤️</span>Vitals Monitor</div>
+    <div class="nav-item" onclick="showPg('appointments',this)"><span class="nav-icon">📅</span>Appointments<span class="nav-badge">4</span></div>
+    <div class="nav-item" onclick="showPg('labreports',this)"><span class="nav-icon">🧪</span>Lab Reports</div>
+    <div class="nav-item" onclick="showPg('pharmacy',this)"><span class="nav-icon">💊</span>Pharmacy</div>
+
+    <div class="nav-cat">Intelligence</div>
+    <div class="nav-item" onclick="showPg('aidiagnosis',this)"><span class="nav-icon">🤖</span>AI Diagnosis</div>
+    <div class="nav-item" onclick="showPg('analytics',this)"><span class="nav-icon">📈</span>Analytics</div>
+
+    <div class="nav-cat">System</div>
+    <div class="nav-item" onclick="showPg('profile',this)"><span class="nav-icon">👤</span>Profile</div>
+    <div class="nav-item" onclick="showPg('settings',this)"><span class="nav-icon">⚙️</span>Settings</div>
+
+    <div class="sb-bottom">
+      <button class="btn-logout" onclick="doLogout()">◉ Logout</button>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-title" id="tbTtl">Dashboard</div>
+      <div class="tb-sep"></div>
+      <div class="tb-sub" id="tbSub">SYSTEM_ONLINE // ALL_SERVICES_ACTIVE</div>
+    </div>
+    <div class="tb-right">
+      <!-- Live ECG in topbar -->
+      <svg class="tb-ecg" viewBox="0 0 120 30">
+        <path d="M0,15 L15,15 L22,15 L26,3 L30,27 L34,15 L45,15 L52,15 L56,5 L60,25 L64,15 L75,15 L82,15 L86,4 L90,26 L94,15 L105,15 L112,15 L116,3 L120,27"
+          stroke="#00FF88" stroke-width="1.2" fill="none" stroke-linecap="round"
+          style="stroke-dasharray:400;stroke-dashoffset:400;animation:ecg 2s linear infinite"/>
+      </svg>
+      <div class="tb-search">
+        <span style="color:var(--t3);font-size:13px;">⌕</span>
+        <input type="text" placeholder="Search patients..." oninput="gSearch(this.value)">
+      </div>
+      <div class="tb-btn" onclick="showToast('3 critical alerts pending','warn')">🔔<div class="tb-badge"></div></div>
+      <div class="tb-btn" onclick="showPg('profile',null)">👤</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="pg-dashboard">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title">Hospital Dashboard</div>
+          <div class="pg-sub">// REAL-TIME MONITORING — <span id="liveClock" style="color:var(--g);"></span></div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-o btn-sm" onclick="showToast('Report generated','success')">⬇ Export Report</button>
+          <button class="btn btn-g btn-sm" onclick="openModal('patModal')">+ Admit Patient</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card sg"><div class="si">🛏</div><div class="sv" id="totalPts">0</div><div class="sl">Total Patients</div><div class="sc up">↑ 12 new this week</div></div>
+        <div class="stat-card sr"><div class="si">🚨</div><div class="sv">3</div><div class="sl">Critical Cases</div><div class="sc dn">↑ 1 from yesterday</div></div>
+        <div class="stat-card sb"><div class="si">🩺</div><div class="sv">8</div><div class="sl">Doctors On Duty</div><div class="sc up">All wards covered</div></div>
+        <div class="stat-card so"><div class="si">🧪</div><div class="sv">24</div><div class="sl">Pending Reports</div><div class="sc up">↓ 6 from morning</div></div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div style="font-family:var(--mono);font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;">Patient Admission Trends</div>
+            <span class="tag tg">Live</span>
+          </div>
+          <canvas id="admitChart" height="200"></canvas>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;">Department Load</div>
+          <canvas id="deptChart" height="200"></canvas>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-bottom:18px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="font-family:var(--mono);font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;">Recent Admissions</div>
+            <button class="btn btn-o btn-sm" onclick="showPg('patients',null)">View All →</button>
+          </div>
+          <div class="tbl-wrap"><table><thead><tr><th>Patient</th><th>Dept</th><th>Status</th><th>Admitted</th></tr></thead><tbody id="recPtTbl"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:16px;">System Status</div>
+          <div id="sysStatus"></div>
+        </div>
+      </div>
+
+      <!-- Live Vitals Row -->
+      <div style="margin-bottom:6px;font-family:var(--mono);font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;">Live ICU Vitals — Ward 4B</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+        <div class="vital-card"><div class="vital-label">Heart Rate</div><div class="vital-val" id="hr"><span class="vital-status normal"></span>72<span class="vital-unit">bpm</span></div></div>
+        <div class="vital-card"><div class="vital-label">Blood Pressure</div><div class="vital-val" id="bp"><span class="vital-status normal"></span>120<span class="vital-unit">/80</span></div></div>
+        <div class="vital-card"><div class="vital-label">SpO₂</div><div class="vital-val" id="spo2"><span class="vital-status normal"></span>98<span class="vital-unit">%</span></div></div>
+        <div class="vital-card"><div class="vital-label">Temperature</div><div class="vital-val" id="temp"><span class="vital-status normal"></span>98.6<span class="vital-unit">°F</span></div></div>
+        <div class="vital-card"><div class="vital-label">Respiratory</div><div class="vital-val" id="rr"><span class="vital-status normal"></span>16<span class="vital-unit">br/m</span></div></div>
+      </div>
+    </div>
+
+    <!-- ── PATIENTS ── -->
+    <div class="page" id="pg-patients">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Patient Records</div><div class="pg-sub">// FULL CRUD — ADD, EDIT, DISCHARGE PATIENTS</div></div>
+        <div style="display:flex;gap:10px;">
+          <input type="text" id="ptSearch" style="padding:8px 13px;background:rgba(255,255,255,0.04);border:1px solid var(--bord);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--head);outline:none;width:200px;" placeholder="⌕  Search patients..." oninput="filterPts(this.value)">
+          <button class="btn btn-g" onclick="openModal('patModal')">+ Admit Patient</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Patient Name</th><th>Age/Gender</th><th>Department</th><th>Diagnosis</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="ptTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DOCTORS ── -->
+    <div class="page" id="pg-doctors">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Medical Staff</div><div class="pg-sub">// DEPARTMENT ROSTER</div></div>
+        <button class="btn btn-g" onclick="showToast('Add Doctor form...','success')">+ Add Doctor</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;" id="docGrid"></div>
+    </div>
+
+    <!-- ── VITALS MONITOR ── -->
+    <div class="page" id="pg-vitals">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Vitals Monitor</div><div class="pg-sub">// REAL-TIME ICU SURVEILLANCE</div></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="tag tg">● LIVE</span>
+          <select id="vtPatSel" style="padding:7px 12px;background:var(--sur2);border:1px solid var(--bord);border-radius:8px;color:var(--text);font-size:12px;font-family:var(--head);outline:none;" onchange="changeVitalPatient()">
+            <option>Riya Sen — ICU-01</option>
+            <option>Mohan Das — ICU-02</option>
+            <option>Sunita Roy — Ward-4B</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;" id="vitalCards"></div>
+      <div class="analytics-grid">
+        <div class="card"><div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;">Heart Rate — 24H Trend</div><canvas id="hrChart" height="180"></canvas></div>
+        <div class="card"><div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;">Blood Pressure Trend</div><canvas id="bpChart" height="180"></canvas></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;">Vital Alerts Log</div>
+        <div id="alertLog"></div>
+      </div>
+    </div>
+
+    <!-- ── APPOINTMENTS ── -->
+    <div class="page" id="pg-appointments">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Appointments</div><div class="pg-sub">// MARCH 2025 SCHEDULE</div></div>
+        <button class="btn btn-g" onclick="showToast('Appointment booked!','success')">+ Book Appointment</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <div style="font-family:var(--mono);font-size:13px;font-weight:600;">March 2025</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;">Today's Schedule</div>
+          <div id="todaySched"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LAB REPORTS ── -->
+    <div class="page" id="pg-labreports">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Lab Reports</div><div class="pg-sub">// DIAGNOSTIC LABORATORY</div></div>
+        <button class="btn btn-g" onclick="showToast('New test ordered!','success')">+ Order Test</button>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Report ID</th><th>Patient</th><th>Test Type</th><th>Date</th><th>Result</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="labTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PHARMACY ── -->
+    <div class="page" id="pg-pharmacy">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Pharmacy</div><div class="pg-sub">// DRUG INVENTORY SYSTEM</div></div>
+        <div style="display:flex;gap:10px;">
+          <input type="text" style="padding:8px 13px;background:rgba(255,255,255,0.04);border:1px solid var(--bord);border-radius:9px;color:var(--text);font-size:12px;font-family:var(--head);outline:none;width:200px;" placeholder="⌕  Search drugs..." oninput="filterDrugs(this.value)">
+          <button class="btn btn-g" onclick="showToast('Drug added to inventory!','success')">+ Add Drug</button>
+        </div>
+      </div>
+      <div class="drug-grid" id="drugGrid"></div>
+    </div>
+
+    <!-- ── AI DIAGNOSIS ── -->
+    <div class="page" id="pg-aidiagnosis">
+      <div class="pg-hdr">
+        <div><div class="pg-title">AI Diagnosis Engine</div><div class="pg-sub">// POWERED BY CLAUDE AI — INTELLIGENT SYMPTOM ANALYSIS</div></div>
+        <span class="tag tg" style="animation:glow-pulse 2s infinite;">● AI ONLINE</span>
+      </div>
+
+      <div class="ai-chat">
+        <div class="ai-header">
+          <div class="ai-orb">🧠</div>
+          <div>
+            <div style="font-family:var(--serif);font-size:18px;font-weight:700;margin-bottom:4px;">SYNAPSE Diagnostic AI</div>
+            <div style="font-size:12px;color:var(--t2);line-height:1.6;">Powered by advanced language intelligence. Describe patient symptoms, medical history, and test results. Receive structured differential diagnoses, risk assessments, and treatment recommendations. <span style="color:var(--gold);">⚠ Always verify with licensed physician.</span></div>
+          </div>
+          <div style="margin-left:auto;text-align:right;flex-shrink:0;">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--t3);">Accuracy Rate</div>
+            <div style="font-family:var(--mono);font-size:24px;font-weight:600;color:var(--g);">98.4%</div>
+          </div>
+        </div>
+
+        <div style="font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Quick Symptom Tags:</div>
+        <div class="quick-syms">
+          <span class="qsym" onclick="sendAI('Patient has chest pain, shortness of breath, and sweating for the past 2 hours')">🫀 Chest Pain</span>
+          <span class="qsym" onclick="sendAI('High fever 104°F, severe headache, neck stiffness, sensitivity to light')">🌡 High Fever</span>
+          <span class="qsym" onclick="sendAI('Patient is diabetic with elevated blood sugar 350mg/dL, fatigue, blurred vision')">💉 Diabetic Alert</span>
+          <span class="qsym" onclick="sendAI('Stroke symptoms: sudden numbness on one side, slurred speech, facial drooping')">🧠 Stroke Signs</span>
+          <span class="qsym" onclick="sendAI('Severe abdominal pain, nausea, vomiting, tenderness at McBurney\'s point')">🔴 Appendicitis?</span>
+          <span class="qsym" onclick="sendAI('Chronic cough, weight loss, night sweats, hemoptysis — possible TB?')">🫁 Respiratory</span>
+        </div>
+
+        <div class="ai-messages" id="aiMsgs">
+          <div class="ai-msg bot">
+            <div>
+              <div class="ai-bubble">
+                🔬 <strong>SYNAPSE AI Diagnostic Engine — Active</strong><br><br>
+                I can assist with:<br>
+                • <strong>Differential Diagnosis</strong> — based on symptoms & vitals<br>
+                • <strong>Drug Interactions</strong> — check contraindications<br>
+                • <strong>Lab Interpretation</strong> — CBC, metabolic panels, imaging findings<br>
+                • <strong>Risk Stratification</strong> — mortality & complication scores<br>
+                • <strong>Treatment Protocols</strong> — evidence-based guidelines<br><br>
+                Describe the patient's presentation and I'll provide a structured clinical assessment.
+              </div>
+              <div class="ai-msg-time">SYSTEM // INITIALIZED</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-input-wrap">
+          <input class="ai-inp" id="aiInp" placeholder="Describe symptoms, vitals, history... (e.g. '65M, chest pain 3/10, radiating to left arm, BP 160/100, diaphoresis')" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAI();}">
+          <button class="ai-send" onclick="sendAI()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS ── -->
+    <div class="page" id="pg-analytics">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Analytics & Insights</div><div class="pg-sub">// HOSPITAL PERFORMANCE METRICS</div></div>
+        <button class="btn btn-g btn-sm" onclick="showToast('Analytics exported!','success')">⬇ Export CSV</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;" id="analyticsStats"></div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-bottom:18px;">
+        <div class="card"><div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;">Monthly Revenue Trend</div><canvas id="revChart" height="220"></canvas></div>
+        <div class="card"><div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;">Disease Distribution</div><canvas id="diseaseChart" height="220"></canvas></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card"><div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;">Department Efficiency Score</div><div id="deptScores"></div></div>
+        <div class="card"><div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;">Patient Satisfaction</div><canvas id="satChart" height="200"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div class="page" id="pg-profile">
+      <div class="profile-big">
+        <div class="p-big-av" id="pBigAv">A</div>
+        <div>
+          <div style="font-family:var(--serif);font-size:26px;font-weight:700;" id="pBigNm">Dr. Admin</div>
+          <div style="font-size:11px;font-family:var(--mono);color:var(--t3);margin-top:4px;" id="pBigRl">SYSTEM_ADMIN // SYNAPSE HOSPITAL</div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <span class="tag tg">Active</span>
+            <span class="tag tb">Verified</span>
+            <span class="tag to">Senior Staff</span>
+          </div>
+        </div>
+        <div style="margin-left:auto;"><button class="btn btn-g" onclick="showToast('Profile saved!','success')">✎ Edit Profile</button></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card"><div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;">Personal Info</div><div id="profInfo"></div></div>
+        <div class="card"><div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;">Activity Stats</div><div id="profStats"></div></div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="page" id="pg-settings">
+      <div class="pg-hdr"><div class="pg-title">System Settings</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="card">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;">Interface Config</div>
+          <div class="fg"><label>Theme Mode</label><select style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--bord);border-radius:9px;color:var(--text);font-size:13px;font-family:var(--head);outline:none;" onchange="showToast('Theme applied','success')"><option>Bioluminescent Dark (Default)</option><option>Clinical Light</option><option>Crimson Night</option></select></div>
+          <div class="fg"><label>Accent Color</label><div style="display:flex;gap:10px;margin-top:4px;">
+            <div style="width:28px;height:28px;border-radius:50%;background:#00FF88;cursor:pointer;border:2px solid #fff;" onclick="showToast('Green accent','success')"></div>
+            <div style="width:28px;height:28px;border-radius:50%;background:#00C8FF;cursor:pointer;" onclick="showToast('Blue accent','success')"></div>
+            <div style="width:28px;height:28px;border-radius:50%;background:#FF3B6B;cursor:pointer;" onclick="showToast('Crimson accent','success')"></div>
+            <div style="width:28px;height:28px;border-radius:50%;background:#FFB800;cursor:pointer;" onclick="showToast('Gold accent','success')"></div>
+          </div></div>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;">Alert Config</div>
+          <div id="alertToggles"></div>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;">Security</div>
+          <div class="fg"><label>Current Password</label><input type="password" placeholder="••••••••" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--bord);border-radius:9px;color:var(--text);font-size:13px;font-family:var(--head);outline:none;"></div>
+          <div class="fg"><label>New Password</label><input type="password" placeholder="••••••••" style="width:100%;padding:9px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--bord);border-radius:9px;color:var(--text);font-size:13px;font-family:var(--head);outline:none;"></div>
+          <button class="btn btn-g" onclick="showToast('Password updated!','success')">Update Credentials</button>
+        </div>
+        <div class="card">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;">System Info</div>
+          <div style="display:flex;flex-direction:column;gap:9px;" id="sysInfo"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- PATIENT MODAL -->
+<div class="overlay" id="patModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-ttl" id="patModalTtl">Admit New Patient</div>
+      <div class="modal-x" onclick="closeModal('patModal')">✕</div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>First Name</label><input type="text" id="pfn" placeholder="Riya"></div>
+      <div class="fg"><label>Last Name</label><input type="text" id="pln" placeholder="Sen"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Age</label><input type="number" id="page" placeholder="35" min="0" max="120"></div>
+      <div class="fg"><label>Gender</label><select id="pgender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label>Department</label><select id="pdept"><option>Cardiology</option><option>Neurology</option><option>Orthopedics</option><option>Oncology</option><option>Pediatrics</option><option>Emergency</option><option>General Medicine</option></select></div>
+      <div class="fg"><label>Assigned Doctor</label><select id="pdoc"><option>Dr. Priya Menon</option><option>Dr. Arjun Kapoor</option><option>Dr. Sneha Iyer</option><option>Dr. Rahul Sharma</option><option>Dr. Anita Joshi</option></select></div>
+    </div>
+    <div class="fg"><label>Primary Diagnosis / Symptoms</label><input type="text" id="pdiag" placeholder="e.g. Acute myocardial infarction"></div>
+    <div class="frow">
+      <div class="fg"><label>Blood Group</label><select id="pblood"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+      <div class="fg"><label>Status</label><select id="pstatus"><option>Stable</option><option>Critical</option><option>Serious</option><option>OPD</option></select></div>
+    </div>
+    <div class="fg"><label>Notes / Allergies</label><textarea id="pnotes" placeholder="Any allergies, pre-existing conditions..."></textarea></div>
+    <div class="modal-foot">
+      <button class="btn btn-o" onclick="closeModal('patModal')">Cancel</button>
+      <button class="btn btn-g" onclick="savePat()">◉ Admit Patient</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+let curRole = 'admin';
+let editPatId = null;
+
+let patients = [
+  {id:'PT001',name:'Riya Sen',age:34,gender:'F',dept:'Cardiology',diag:'Acute Chest Pain',doctor:'Dr. Priya Menon',blood:'B+',status:'Critical',admitted:'Feb 28',notes:'Allergic to penicillin'},
+  {id:'PT002',name:'Mohan Das',age:58,gender:'M',dept:'Neurology',diag:'Ischemic Stroke',doctor:'Dr. Arjun Kapoor',blood:'O+',status:'Serious',admitted:'Feb 27',notes:'Hypertension, Diabetes'},
+  {id:'PT003',name:'Sunita Roy',age:45,gender:'F',dept:'Orthopedics',diag:'Hip Fracture',doctor:'Dr. Sneha Iyer',blood:'A+',status:'Stable',admitted:'Feb 26',notes:'Post-op recovery'},
+  {id:'PT004',name:'Vikash Jha',age:23,gender:'M',dept:'Emergency',diag:'Trauma - RTA',doctor:'Dr. Rahul Sharma',blood:'O-',status:'Stable',admitted:'Feb 28',notes:'Road accident victim'},
+  {id:'PT005',name:'Kamala Singh',age:67,gender:'F',dept:'Oncology',diag:'Breast Cancer Stage II',doctor:'Dr. Anita Joshi',blood:'AB+',status:'Serious',admitted:'Feb 25',notes:'Chemotherapy cycle 3'},
+  {id:'PT006',name:'Rajiv Nair',age:40,gender:'M',dept:'General Medicine',diag:'Typhoid Fever',doctor:'Dr. Priya Menon',blood:'B-',status:'Stable',admitted:'Feb 27',notes:'IV antibiotics'},
+];
+
+const doctors = [
+  {name:'Dr. Priya Menon',dept:'Cardiology',exp:'14 yrs',rating:4.9,patients:18,emoji:'👩‍⚕️',color:'sg'},
+  {name:'Dr. Arjun Kapoor',dept:'Neurology',exp:'11 yrs',rating:4.8,patients:12,emoji:'👨‍⚕️',color:'sb'},
+  {name:'Dr. Sneha Iyer',dept:'Orthopedics',exp:'9 yrs',rating:4.7,patients:15,emoji:'👩‍⚕️',color:'so'},
+  {name:'Dr. Rahul Sharma',dept:'Emergency',exp:'7 yrs',rating:4.9,patients:22,emoji:'👨‍⚕️',color:'sr'},
+  {name:'Dr. Anita Joshi',dept:'Oncology',exp:'16 yrs',rating:4.8,patients:9,emoji:'👩‍⚕️',color:'sg'},
+  {name:'Dr. Kiran Reddy',dept:'Pediatrics',exp:'12 yrs',rating:4.6,patients:20,emoji:'👨‍⚕️',color:'sb'},
+];
+
+const labReports = [
+  {id:'LB0041',patient:'Riya Sen',test:'Cardiac Troponin I',date:'Feb 28',result:'ELEVATED — 2.8 ng/mL',status:'Critical'},
+  {id:'LB0040',patient:'Mohan Das',test:'CT Brain (Contrast)',date:'Feb 28',result:'Left MCA infarct',status:'Completed'},
+  {id:'LB0039',patient:'Vikash Jha',test:'CBC + Metabolic Panel',date:'Feb 28',result:'WBC 11.2k, Hb 9.8',status:'Completed'},
+  {id:'LB0038',patient:'Kamala Singh',test:'PET Scan',date:'Feb 27',result:'Pending radiologist review',status:'Pending'},
+  {id:'LB0037',patient:'Rajiv Nair',test:'Widal Test',date:'Feb 27',result:'Positive — 1:160',status:'Completed'},
+  {id:'LB0036',patient:'Sunita Roy',test:'Post-op X-Ray',date:'Feb 26',result:'Hardware in situ, healing',status:'Completed'},
+];
+
+const drugs = [
+  {name:'Aspirin 75mg',class:'Antiplatelet',icon:'💊',stock:85,unit:'tabs',low:false},
+  {name:'Metformin 500mg',class:'Antidiabetic',icon:'🔵',stock:12,unit:'tabs',low:true},
+  {name:'Lisinopril 10mg',class:'ACE Inhibitor',icon:'💊',stock:60,unit:'tabs',low:false},
+  {name:'Atorvastatin 40mg',class:'Statin',icon:'🟡',stock:5,unit:'tabs',low:true},
+  {name:'Heparin 5000IU',class:'Anticoagulant',icon:'💉',stock:44,unit:'vials',low:false},
+  {name:'Amoxicillin 500mg',class:'Antibiotic',icon:'🟠',stock:78,unit:'caps',low:false},
+  {name:'Paracetamol 500mg',class:'Analgesic',icon:'⬜',stock:120,unit:'tabs',low:false},
+  {name:'Omeprazole 20mg',class:'PPI',icon:'🔴',stock:8,unit:'caps',low:true},
+  {name:'Morphine 10mg/mL',class:'Opioid Analgesic',icon:'💉',stock:22,unit:'amp',low:false},
+];
+
+// ══════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════
+function setRole(r, btn) {
+  curRole = r;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const map = {admin:'admin@synapse.health',doctor:'doctor@synapse.health',nurse:'nurse@synapse.health'};
+  document.getElementById('lEmail').value = map[r];
+}
+
+function doLogin() {
+  const email = document.getElementById('lEmail').value || 'admin@synapse.health';
+  if (!email) { showToast('Enter credentials','err'); return; }
+  const nm = {admin:'Dr. Admin Chen',doctor:'Dr. Arjun Kapoor',nurse:'Nurse Priya'}[curRole];
+  const rl = {admin:'SYSTEM_ADMIN',doctor:'ATTENDING_PHYSICIAN',nurse:'STAFF_NURSE'}[curRole];
+  const col = {admin:'green',doctor:'blue',nurse:'red'}[curRole];
+  document.getElementById('sbAv').textContent = nm[3] || nm[0];
+  document.getElementById('sbAv').className = `user-av ${col}`;
+  document.getElementById('sbNm').textContent = nm;
+  document.getElementById('sbRl').textContent = rl;
+  document.getElementById('pBigAv').textContent = nm[3] || nm[0];
+  document.getElementById('pBigNm').textContent = nm;
+  document.getElementById('pBigRl').textContent = rl + ' // SYNAPSE HOSPITAL';
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  initApp();
+  showToast('Access granted — ' + nm, 'success');
+}
+
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  showToast('Session terminated', 'info');
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+const pgMap = {
+  dashboard:    ['Dashboard', 'SYSTEM_ONLINE // ALL_SERVICES_ACTIVE'],
+  patients:     ['Patient Records', 'FULL_CRUD // ADMIT, EDIT, DISCHARGE'],
+  doctors:      ['Medical Staff', 'DEPARTMENT_ROSTER'],
+  vitals:       ['Vitals Monitor', 'REAL-TIME_ICU_SURVEILLANCE'],
+  appointments: ['Appointments', 'MARCH_2025_SCHEDULE'],
+  labreports:   ['Lab Reports', 'DIAGNOSTIC_LABORATORY'],
+  pharmacy:     ['Pharmacy', 'DRUG_INVENTORY_SYSTEM'],
+  aidiagnosis:  ['AI Diagnosis Engine', 'POWERED_BY_CLAUDE_AI'],
+  analytics:    ['Analytics', 'HOSPITAL_PERFORMANCE_METRICS'],
+  profile:      ['My Profile', 'ACCOUNT_INFORMATION'],
+  settings:     ['Settings', 'SYSTEM_CONFIGURATION'],
+};
+
+function showPg(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('pg-' + name);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const m = pgMap[name] || [name, ''];
+  document.getElementById('tbTtl').textContent = m[0];
+  document.getElementById('tbSub').textContent = '// ' + m[1];
+  document.querySelector('.main').scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+function initApp() {
+  renderDash();
+  renderPatients();
+  renderDoctors();
+  renderVitals();
+  renderAppointments();
+  renderLabReports();
+  renderPharmacy();
+  renderAnalytics();
+  renderProfile();
+  renderSettings();
+  startClock();
+  startVitalFlicker();
+}
+
+// ══════════════════════════════════════════
+//  CLOCK
+// ══════════════════════════════════════════
+function startClock() {
+  const tick = () => {
+    const now = new Date();
+    const str = now.toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const el = document.getElementById('liveClock');
+    if (el) el.textContent = str;
+  };
+  tick(); setInterval(tick, 1000);
+}
+
+// ══════════════════════════════════════════
+//  LIVE VITALS FLICKER
+// ══════════════════════════════════════════
+function startVitalFlicker() {
+  const vitals = [
+    {id:'hr',  base:72, range:8, unit:'bpm', warn:[50,100]},
+    {id:'bp',  base:120,range:10,unit:'/80', warn:[90,160]},
+    {id:'spo2',base:98, range:2, unit:'%',   warn:[94,100]},
+    {id:'temp',base:98.6,range:0.5,unit:'°F',warn:[96,100]},
+    {id:'rr',  base:16, range:3, unit:'br/m',warn:[12,24]},
+  ];
+  setInterval(() => {
+    vitals.forEach(v => {
+      const el = document.getElementById(v.id);
+      if (!el) return;
+      const val = (v.base + (Math.random()-0.5)*v.range*2);
+      const disp = Number.isInteger(v.base) ? Math.round(val) : val.toFixed(1);
+      const isCrit = val < v.warn[0] || val > v.warn[1];
+      const cls = isCrit ? 'critical' : 'normal';
+      el.innerHTML = `<span class="vital-status ${cls}"></span>${disp}<span class="vital-unit">${v.unit}</span>`;
+    });
+  }, 2000);
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDash() {
+  document.getElementById('totalPts').textContent = patients.length;
+
+  const chartDefaults = {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#7A93C4', font: { family: 'IBM Plex Mono', size: 10 } } } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,.03)' }, ticks: { color: '#3E567A', font: { family: 'IBM Plex Mono', size: 9 } } },
+      y: { grid: { color: 'rgba(255,255,255,.03)' }, ticks: { color: '#3E567A', font: { family: 'IBM Plex Mono', size: 9 } } },
+    }
+  };
+
+  new Chart(document.getElementById('admitChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels: ['Aug','Sep','Oct','Nov','Dec','Jan','Feb'],
+      datasets: [
+        { label: 'Admissions', data: [142,168,155,190,175,210,198], borderColor: '#00FF88', backgroundColor: 'rgba(0,255,136,0.06)', tension: 0.4, fill: true, pointBackgroundColor: '#00FF88', pointRadius: 3 },
+        { label: 'Discharges', data: [138,160,148,185,168,202,191], borderColor: '#00C8FF', backgroundColor: 'rgba(0,200,255,0.04)', tension: 0.4, fill: true, pointBackgroundColor: '#00C8FF', pointRadius: 3 },
+      ]
+    },
+    options: chartDefaults
+  });
+
+  new Chart(document.getElementById('deptChart').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Cardiology','Neurology','Orthopedics','Oncology','Emergency','Pediatrics'],
+      datasets: [{ data: [28,18,22,14,38,24], backgroundColor: ['#00FF88','#00C8FF','#FF3B6B','#FFB800','#7C3AED','#00CC6A'], borderWidth: 0, hoverOffset: 4 }]
+    },
+    options: { responsive: true, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { color: '#7A93C4', font: { family: 'IBM Plex Mono', size: 9 }, padding: 10, usePointStyle: true } } } }
+  });
+
+  document.getElementById('recPtTbl').innerHTML = patients.slice(0,4).map(p =>
+    `<tr>
+      <td><div style="display:flex;align-items:center;gap:9px;"><div style="width:28px;height:28px;border-radius:7px;background:rgba(0,255,136,0.1);display:flex;align-items:center;justify-content:center;font-size:12px;font-family:var(--mono);font-weight:700;color:var(--g);">${p.name[0]}</div>${p.name}</div></td>
+      <td><span class="tag tb">${p.dept}</span></td>
+      <td><span class="tag ${p.status==='Critical'?'tr':p.status==='Stable'?'tg':'to'}">${p.status}</span></td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--t3);">${p.admitted}</td>
+    </tr>`
+  ).join('');
+
+  const sys = [
+    {l:'EMR Database',v:'Operational',c:'var(--g)',p:100},
+    {l:'Lab Interface',v:'Online',c:'var(--g)',p:100},
+    {l:'Imaging System',v:'Online',c:'var(--g)',p:100},
+    {l:'AI Engine',v:'Active',c:'var(--g)',p:100},
+    {l:'Backup Server',v:'Syncing',c:'var(--gold)',p:72},
+  ];
+  document.getElementById('sysStatus').innerHTML = sys.map(s =>
+    `<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-size:11px;font-family:var(--mono);color:var(--t2);">${s.l}</span>
+        <span style="font-size:10px;font-family:var(--mono);font-weight:700;color:${s.c};">${s.v}</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${s.p}%;background:${s.c};"></div></div>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+//  PATIENTS
+// ══════════════════════════════════════════
+function renderPatients(list) {
+  const data = list || patients;
+  document.getElementById('ptTable').innerHTML = data.map(p =>
+    `<tr>
+      <td><span style="font-family:var(--mono);font-size:11px;color:var(--g);">${p.id}</span></td>
+      <td><div style="display:flex;align-items:center;gap:9px;"><div style="width:30px;height:30px;border-radius:8px;background:rgba(0,255,136,0.08);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:var(--mono);color:var(--g);">${p.name[0]}</div><div><div style="font-size:13px;font-weight:600;">${p.name}</div><div style="font-size:10px;color:var(--t3);font-family:var(--mono);">${p.age}Y / ${p.gender} / ${p.blood}</div></div></div></td>
+      <td style="font-size:12px;">${p.age}Y ${p.gender === 'M' ? '♂' : '♀'}</td>
+      <td><span class="tag tb">${p.dept}</span></td>
+      <td style="font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.diag}</td>
+      <td style="font-size:12px;">${p.doctor}</td>
+      <td><span class="tag ${p.status==='Critical'?'tr':p.status==='Stable'?'tg':p.status==='OPD'?'tb':'to'}">${p.status}</span></td>
+      <td><div style="display:flex;gap:5px;">
+        <div class="icon-btn" onclick="editPat('${p.id}')" title="Edit">✎</div>
+        <div class="icon-btn" onclick="dischargePat('${p.id}')" title="Discharge" style="color:var(--red);">✕</div>
+      </div></td>
+    </tr>`
+  ).join('');
+  document.getElementById('ptBadge').textContent = patients.length;
+  document.getElementById('totalPts').textContent = patients.length;
+}
+
+function filterPts(q) {
+  const f = patients.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || p.dept.toLowerCase().includes(q.toLowerCase()) || p.diag.toLowerCase().includes(q.toLowerCase()));
+  renderPatients(f);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function editPat(id) {
+  editPatId = id;
+  const p = patients.find(x => x.id === id);
+  document.getElementById('patModalTtl').textContent = 'Edit Patient — ' + p.name;
+  document.getElementById('pfn').value = p.name.split(' ')[0];
+  document.getElementById('pln').value = p.name.split(' ').slice(1).join(' ');
+  document.getElementById('page').value = p.age;
+  document.getElementById('pdiag').value = p.diag;
+  document.getElementById('pnotes').value = p.notes || '';
+  openModal('patModal');
+}
+
+function savePat() {
+  const fn = document.getElementById('pfn').value.trim();
+  const ln = document.getElementById('pln').value.trim();
+  const age = parseInt(document.getElementById('page').value) || 30;
+  const diag = document.getElementById('pdiag').value.trim();
+  if (!fn) { showToast('Enter patient name', 'err'); return; }
+  const name = fn + (ln ? ' ' + ln : '');
+  const dept = document.getElementById('pdept').value;
+  const doctor = document.getElementById('pdoc').value;
+  const blood = document.getElementById('pblood').value;
+  const status = document.getElementById('pstatus').value;
+  const gender = document.getElementById('pgender').value === 'Female' ? 'F' : document.getElementById('pgender').value === 'Male' ? 'M' : 'O';
+  const notes = document.getElementById('pnotes').value;
+  if (editPatId) {
+    const i = patients.findIndex(p => p.id === editPatId);
+    patients[i] = { ...patients[i], name, age, gender, dept, diag, doctor, blood, status, notes };
+    showToast('Patient record updated', 'success');
+  } else {
+    const newId = 'PT' + String(patients.length + 1).padStart(3, '0');
+    const now = new Date();
+    patients.push({ id: newId, name, age, gender, dept, diag, doctor, blood, status, notes, admitted: now.toLocaleDateString('en-US',{month:'short',day:'numeric'}) });
+    showToast('Patient ' + name + ' admitted', 'success');
+  }
+  editPatId = null;
+  document.getElementById('patModalTtl').textContent = 'Admit New Patient';
+  ['pfn','pln','page','pdiag','pnotes'].forEach(id => document.getElementById(id).value = '');
+  closeModal('patModal');
+  renderPatients();
+}
+
+function dischargePat(id) {
+  const p = patients.find(x => x.id === id);
+  if (confirm('Discharge patient ' + p.name + '?')) {
+    patients = patients.filter(x => x.id !== id);
+    renderPatients();
+    showToast(p.name + ' discharged', 'warn');
+  }
+}
+
+// ══════════════════════════════════════════
+//  DOCTORS
+// ══════════════════════════════════════════
+function renderDoctors() {
+  const colorMap = {sg:'var(--g)',sr:'var(--red)',sb:'var(--blue)',so:'var(--gold)'};
+  document.getElementById('docGrid').innerHTML = doctors.map(d =>
+    `<div class="card card-hover" style="cursor:pointer;" onclick="showToast('Viewing ${d.name}','info')">
+      <div class="card-glow"></div>
+      <div style="display:flex;align-items:center;gap:13px;margin-bottom:14px;">
+        <div style="width:50px;height:50px;border-radius:14px;background:rgba(0,255,136,0.08);border:1px solid ${colorMap[d.color]}30;display:flex;align-items:center;justify-content:center;font-size:24px;">${d.emoji}</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;">${d.name}</div>
+          <div style="font-size:10px;font-family:var(--mono);color:var(--t3);letter-spacing:0.5px;">${d.dept.toUpperCase()}</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:11px;color:var(--t3);font-family:var(--mono);">${d.exp}</span>
+        <span style="font-size:12px;font-weight:700;color:var(--gold);">★ ${d.rating}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);color:var(--t2);margin-bottom:10px;">
+        <span>Active patients</span><span style="color:${colorMap[d.color]};">${d.patients}</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${(d.rating/5*100).toFixed(0)}%;background:${colorMap[d.color]};"></div></div>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+//  VITALS MONITOR
+// ══════════════════════════════════════════
+function renderVitals() {
+  const vitData = [
+    {label:'Heart Rate',val:'72',unit:'bpm',status:'normal',icon:'❤️',color:'var(--red)'},
+    {label:'Blood Pressure',val:'120/80',unit:'mmHg',status:'normal',icon:'🩸',color:'var(--blue)'},
+    {label:'SpO₂',val:'98%',unit:'',status:'normal',icon:'💨',color:'var(--g)'},
+    {label:'Temperature',val:'98.6°F',unit:'',status:'normal',icon:'🌡️',color:'var(--gold)'},
+  ];
+  document.getElementById('vitalCards').innerHTML = vitData.map(v =>
+    `<div class="vital-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div class="vital-label">${v.label}</div>
+        <span style="font-size:18px;">${v.icon}</span>
+      </div>
+      <div style="font-family:var(--mono);font-size:26px;font-weight:600;color:${v.color};">${v.val}<span style="font-size:12px;color:var(--t3);margin-left:4px;">${v.unit}</span></div>
+      <div style="margin-top:8px;display:flex;align-items:center;"><span class="vital-status ${v.status}"></span><span style="font-size:10px;font-family:var(--mono);color:var(--t3);">${v.status.toUpperCase()}</span></div>
+    </div>`
+  ).join('');
+
+  const hrs = Array.from({length:24},(_,i)=>Math.round(68+Math.sin(i/3)*8+Math.random()*6));
+  const sys = Array.from({length:24},(_,i)=>Math.round(118+Math.sin(i/4)*10+Math.random()*8));
+  const dia = Array.from({length:24},(_,i)=>Math.round(78+Math.sin(i/4)*6+Math.random()*5));
+  const hrs_labels = Array.from({length:24},(_,i)=>`${i}:00`);
+
+  new Chart(document.getElementById('hrChart').getContext('2d'), {
+    type:'line', data:{labels:hrs_labels,datasets:[{label:'HR (bpm)',data:hrs,borderColor:'#FF3B6B',backgroundColor:'rgba(255,59,107,0.05)',tension:0.4,fill:true,pointRadius:0}]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#7A93C4',font:{family:'IBM Plex Mono',size:9}}}},scales:{x:{grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#3E567A',font:{family:'IBM Plex Mono',size:8},maxTicksLimit:8}},y:{grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#3E567A',font:{family:'IBM Plex Mono',size:9}}}}}
+  });
+  new Chart(document.getElementById('bpChart').getContext('2d'), {
+    type:'line', data:{labels:hrs_labels,datasets:[{label:'Systolic',data:sys,borderColor:'#00C8FF',backgroundColor:'rgba(0,200,255,0.05)',tension:0.4,fill:false,pointRadius:0},{label:'Diastolic',data:dia,borderColor:'#00FF88',backgroundColor:'rgba(0,255,136,0.05)',tension:0.4,fill:false,pointRadius:0}]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#7A93C4',font:{family:'IBM Plex Mono',size:9}}}},scales:{x:{grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#3E567A',font:{family:'IBM Plex Mono',size:8},maxTicksLimit:8}},y:{grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#3E567A',font:{family:'IBM Plex Mono',size:9}}}}}
+  });
+
+  document.getElementById('alertLog').innerHTML = [
+    {time:'14:32',msg:'SpO₂ dropped to 93% — Patient Riya Sen',sev:'critical'},
+    {time:'13:15',msg:'HR elevated to 118 bpm — Patient Mohan Das',sev:'warn'},
+    {time:'11:42',msg:'BP normalized after medication — Patient Rajiv Nair',sev:'info'},
+    {time:'09:30',msg:'Temperature spike 103.2°F — Patient Kamala Singh',sev:'critical'},
+  ].map(a =>
+    `<div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);">
+      <span style="font-family:var(--mono);font-size:11px;color:var(--t3);white-space:nowrap;">${a.time}</span>
+      <div style="width:7px;height:7px;border-radius:50%;flex-shrink:0;background:${a.sev==='critical'?'var(--red)':a.sev==='warn'?'var(--gold)':'var(--g)'};"></div>
+      <span style="font-size:12px;color:var(--t2);">${a.msg}</span>
+    </div>`
+  ).join('');
+}
+
+function changeVitalPatient() { showToast('Switching patient vitals feed...', 'info'); }
+
+// ══════════════════════════════════════════
+//  APPOINTMENTS
+// ══════════════════════════════════════════
+function renderAppointments() {
+  const days = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+  const apts = {3:true,8:true,15:true,22:true,28:true};
+  const today = 28;
+  let cal = days.map(d => `<div class="cal-hdr">${d}</div>`).join('');
+
+  // Padding for March (starts on Saturday => 5 empty cells)
+  for(let i=0;i<5;i++) cal += `<div></div>`;
+  for(let d=1;d<=31;d++) {
+    cal += `<div class="cal-day ${d===today?'today':''} ${apts[d]?'has-apt':''}" onclick="showToast('${apts[d]?'Appointment on Mar '+d:'No appointments on Mar '+d}','${apts[d]?'info':'warn'}')">
+      <div class="cal-day-n">${d}</div>
+      ${apts[d]?`<div class="apt-dot"></div>`:''}
+    </div>`;
+  }
+  document.getElementById('calGrid').innerHTML = cal;
+
+  const sched = [
+    {time:'09:00',patient:'Riya Sen',doc:'Dr. Priya Menon',type:'Follow-up'},
+    {time:'10:30',patient:'Vikash Jha',doc:'Dr. Rahul Sharma',type:'Check-up'},
+    {time:'14:00',patient:'Kamala Singh',doc:'Dr. Anita Joshi',type:'Chemo Cycle 4'},
+    {time:'16:00',patient:'Rajiv Nair',doc:'Dr. Priya Menon',type:'Discharge'},
+  ];
+  document.getElementById('todaySched').innerHTML = sched.map(s =>
+    `<div style="padding:11px 0;border-bottom:1px solid rgba(255,255,255,.04);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <span style="font-family:var(--mono);font-size:11px;color:var(--g);font-weight:600;">${s.time}</span>
+        <span class="tag tb" style="font-size:9px;">${s.type}</span>
+      </div>
+      <div style="font-size:13px;font-weight:600;">${s.patient}</div>
+      <div style="font-size:11px;color:var(--t3);font-family:var(--mono);">${s.doc}</div>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+//  LAB REPORTS
+// ══════════════════════════════════════════
+function renderLabReports() {
+  document.getElementById('labTable').innerHTML = labReports.map(r =>
+    `<tr>
+      <td><span style="font-family:var(--mono);font-size:11px;color:var(--g);">${r.id}</span></td>
+      <td>${r.patient}</td>
+      <td>${r.test}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--t3);">${r.date}</td>
+      <td style="font-size:12px;max-width:200px;">${r.result}</td>
+      <td><span class="tag ${r.status==='Critical'?'tr':r.status==='Completed'?'tg':'to'}">${r.status}</span></td>
+      <td><div style="display:flex;gap:5px;">
+        <div class="icon-btn" onclick="showToast('Opening report ${r.id}','info')">👁</div>
+        <div class="icon-btn" onclick="showToast('Report downloaded','success')">⬇</div>
+      </div></td>
+    </tr>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+//  PHARMACY
+// ══════════════════════════════════════════
+function renderPharmacy(list) {
+  const data = list || drugs;
+  document.getElementById('drugGrid').innerHTML = data.map(d =>
+    `<div class="drug-card card-hover" onclick="showToast(d.low?'⚠ Low stock alert: '+${JSON.stringify(d.name)}:'${d.name} — ${d.stock} ${d.unit} available','${d.low?'warn':'success'}')">
+      <div class="drug-icon">${d.icon}</div>
+      <div class="drug-name">${d.name}</div>
+      <div class="drug-class">${d.class.toUpperCase()}</div>
+      <div class="drug-stock">
+        <div class="drug-stock-label">
+          <span>Stock Level</span>
+          <span style="color:${d.low?'var(--red)':'var(--g)'};">${d.stock} ${d.unit} ${d.low?'⚠ LOW':''}</span>
+        </div>
+        <div class="pbar"><div class="pfill" style="width:${Math.min(d.stock/100*100,100)}%;background:${d.low?'var(--red)':'var(--g)'};"></div></div>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function filterDrugs(q) {
+  renderPharmacy(drugs.filter(d => d.name.toLowerCase().includes(q.toLowerCase()) || d.class.toLowerCase().includes(q.toLowerCase())));
+}
+
+// ══════════════════════════════════════════
+//  AI DIAGNOSIS — REAL CLAUDE API
+// ══════════════════════════════════════════
+async function sendAI(presetMsg) {
+  const inp = document.getElementById('aiInp');
+  const text = presetMsg || inp.value.trim();
+  if (!text) return;
+  if (!presetMsg) inp.value = '';
+
+  addAIMsg(text, 'usr');
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are SYNAPSE AI — an expert clinical diagnostic assistant integrated into a hospital management system. When a doctor describes patient symptoms, vitals, or asks clinical questions, provide:
+1. **Primary Differential Diagnoses** (top 3, with probability estimates)
+2. **Immediate Actions Required** (urgency-based)
+3. **Recommended Investigations** (specific tests)
+4. **Initial Management** (evidence-based)
+5. **Red Flag Symptoms** to watch for
+Format clearly with headers. Be concise but clinically precise. Always end with: "⚕ Confirm diagnosis with attending physician."`,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    removeTyping();
+    if (res.ok) {
+      const data = await res.json();
+      const reply = data.content.map(b => b.text || '').join('');
+      addAIMsg(reply, 'bot');
+    } else {
+      // Fallback intelligent response if API key not set
+      addAIMsg(getFallbackDiagnosis(text), 'bot');
+    }
+  } catch (e) {
+    removeTyping();
+    addAIMsg(getFallbackDiagnosis(text), 'bot');
+  }
+}
+
+function getFallbackDiagnosis(text) {
+  const t = text.toLowerCase();
+  if (t.includes('chest') || t.includes('cardiac') || t.includes('heart')) {
+    return `🔬 <strong>SYNAPSE Differential Analysis — Chest Pain</strong><br><br>
+<strong>Primary Differentials:</strong><br>
+1. 🔴 <strong>Acute Coronary Syndrome (ACS)</strong> — 68% probability<br>
+2. 🟡 <strong>GERD / Esophageal Spasm</strong> — 15% probability<br>
+3. 🟡 <strong>Pulmonary Embolism</strong> — 12% probability<br><br>
+<strong>🚨 Immediate Actions:</strong><br>
+• 12-lead ECG within 10 minutes<br>
+• Aspirin 325mg STAT (if no contraindication)<br>
+• IV access, O₂ if SpO₂ &lt;94%<br>
+• Troponin I/T at 0h and 3h<br><br>
+<strong>🧪 Investigations:</strong><br>
+CBC, BMP, coagulation, CXR, Echo<br><br>
+⚕ Confirm diagnosis with attending physician.`;
+  }
+  if (t.includes('fever') || t.includes('temperature')) {
+    return `🔬 <strong>SYNAPSE Differential Analysis — Fever</strong><br><br>
+<strong>Primary Differentials:</strong><br>
+1. 🟡 <strong>Bacterial Infection (UTI/Pneumonia)</strong> — 45%<br>
+2. 🟡 <strong>Viral Syndrome</strong> — 30% probability<br>
+3. 🔴 <strong>Sepsis (if vitals unstable)</strong> — 20% probability<br><br>
+<strong>🚨 Immediate Actions:</strong><br>
+• Blood cultures × 2 before antibiotics<br>
+• Assess for qSOFA score<br>
+• CBC, CRP, Procalcitonin<br>
+• IV fluids if hypotensive<br><br>
+⚕ Confirm diagnosis with attending physician.`;
+  }
+  return `🔬 <strong>SYNAPSE Clinical Assessment</strong><br><br>
+Based on the presented clinical picture, I recommend a systematic evaluation approach:<br><br>
+<strong>🔍 Key Assessment Areas:</strong><br>
+• Complete history & physical examination<br>
+• Vital signs trending (last 6 hours)<br>
+• Review of current medications<br><br>
+<strong>🧪 Baseline Workup:</strong><br>
+• CBC with differential<br>
+• Complete Metabolic Panel<br>
+• Urinalysis + culture if indicated<br>
+• Imaging per clinical suspicion<br><br>
+<strong>⚡ Consult Triggers:</strong><br>
+Deteriorating vitals, altered mental status, or failure to improve within 6h.<br><br>
+⚕ Confirm diagnosis with attending physician.`;
+}
+
+function addAIMsg(text, type) {
+  const time = new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const div = document.createElement('div');
+  div.className = `ai-msg ${type}`;
+  div.innerHTML = `<div><div class="ai-bubble">${text}</div><div class="ai-msg-time">${time}</div></div>`;
+  const msgs = document.getElementById('aiMsgs');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'ai-msg bot'; div.id = 'aiTyper';
+  div.innerHTML = `<div><div class="ai-bubble" style="padding:8px 14px;"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`;
+  const msgs = document.getElementById('aiMsgs');
+  msgs.appendChild(div); msgs.scrollTop = 9999;
+}
+function removeTyping() { const t = document.getElementById('aiTyper'); if (t) t.remove(); }
+
+// ══════════════════════════════════════════
+//  ANALYTICS
+// ══════════════════════════════════════════
+function renderAnalytics() {
+  const aStats = [
+    {label:'Revenue MTD',val:'₹18.4L',color:'sg',icon:'💰',chg:'↑ 12%'},
+    {label:'Avg Stay Days',val:'4.2',color:'sb',icon:'🛏',chg:'↓ 0.3'},
+    {label:'Bed Occupancy',val:'78%',color:'sg',icon:'📊',chg:'↑ 3%'},
+    {label:'Recovery Rate',val:'94.1%',color:'sg',icon:'💚',chg:'↑ 1.2%'},
+  ];
+  document.getElementById('analyticsStats').innerHTML = aStats.map(s =>
+    `<div class="stat-card ${s.color}"><div class="si">${s.icon}</div><div class="sv">${s.val}</div><div class="sl">${s.label}</div><div class="sc up">${s.chg} vs last month</div></div>`
+  ).join('');
+
+  const months = ['Aug','Sep','Oct','Nov','Dec','Jan','Feb'];
+  new Chart(document.getElementById('revChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [
+        {label:'Revenue (₹L)',data:[14.2,16.8,15.1,18.4,17.2,19.6,18.4],backgroundColor:'rgba(0,255,136,0.15)',borderColor:'var(--g)',borderWidth:1.5,borderRadius:4},
+        {label:'Expenses (₹L)',data:[10.1,12.3,11.4,13.8,12.9,14.2,13.1],backgroundColor:'rgba(255,59,107,0.1)',borderColor:'var(--red)',borderWidth:1.5,borderRadius:4}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{color:'#7A93C4',font:{family:'IBM Plex Mono',size:9}}}},scales:{x:{grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#3E567A',font:{family:'IBM Plex Mono',size:9}}},y:{grid:{color:'rgba(255,255,255,.03)'},ticks:{color:'#3E567A',font:{family:'IBM Plex Mono',size:9}}}}}
+  });
+
+  new Chart(document.getElementById('diseaseChart').getContext('2d'), {
+    type: 'pie',
+    data: {
+      labels: ['Cardiac','Neuro','Ortho','Onco','Emergency','Other'],
+      datasets: [{data:[22,18,15,12,24,9],backgroundColor:['#FF3B6B','#00C8FF','#FFB800','#7C3AED','#00FF88','#00CC6A'],borderWidth:0,hoverOffset:5}]
+    },
+    options:{responsive:true,plugins:{legend:{position:'right',labels:{color:'#7A93C4',font:{family:'IBM Plex Mono',size:9},padding:8,usePointStyle:true}}}}
+  });
+
+  const depts = [{d:'Emergency',s:94},{d:'Cardiology',s:91},{d:'Neurology',s:88},{d:'Oncology',s:86},{d:'Orthopedics',s:89}];
+  document.getElementById('deptScores').innerHTML = depts.map(d =>
+    `<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-size:11px;font-family:var(--mono);color:var(--t2);">${d.d}</span>
+        <span style="font-size:11px;font-family:var(--mono);font-weight:700;color:var(--g);">${d.s}%</span>
+      </div>
+      <div class="pbar"><div class="pfill" style="width:${d.s}%;background:linear-gradient(to right,var(--g),var(--blue));"></div></div>
+    </div>`
+  ).join('');
+
+  new Chart(document.getElementById('satChart').getContext('2d'), {
+    type: 'radar',
+    data: {
+      labels: ['Care Quality','Wait Time','Cleanliness','Staff Attitude','Value','Communication'],
+      datasets: [{label:'2025 Score',data:[92,78,95,88,82,90],borderColor:'var(--g)',backgroundColor:'rgba(0,255,136,0.08)',pointBackgroundColor:'var(--g)',pointRadius:3}]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{color:'#7A93C4',font:{family:'IBM Plex Mono',size:9}}}},scales:{r:{grid:{color:'rgba(255,255,255,.06)'},pointLabels:{color:'#7A93C4',font:{family:'IBM Plex Mono',size:9}},ticks:{display:false}}}}
+  });
+}
+
+// ══════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════
+function renderProfile() {
+  const roleData = {
+    admin:  {email:'admin@synapse.health',phone:'+91 98765 00001',dept:'Hospital Administration',joined:'Jan 2020',id:'SYN-ADMIN-001'},
+    doctor: {email:'arjun.k@synapse.health',phone:'+91 98765 11111',dept:'Neurology',joined:'Mar 2018',id:'SYN-DOC-042'},
+    nurse:  {email:'priya.n@synapse.health',phone:'+91 98765 22222',dept:'ICU',joined:'Aug 2021',id:'SYN-NRS-088'},
+  };
+  const d = roleData[curRole] || roleData.admin;
+  document.getElementById('profInfo').innerHTML = [
+    {l:'Email',v:d.email,i:'📧'},{l:'Phone',v:d.phone,i:'📞'},
+    {l:'Department',v:d.dept,i:'🏥'},{l:'Joined',v:d.joined,i:'📅'},
+    {l:'Staff ID',v:d.id,i:'🆔'},
+  ].map(x =>
+    `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);">
+      <span style="font-size:15px;">${x.i}</span>
+      <div>
+        <div style="font-size:9px;font-family:var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:1px;">${x.l}</div>
+        <div style="font-size:13px;margin-top:2px;">${x.v}</div>
+      </div>
+    </div>`
+  ).join('');
+
+  document.getElementById('profStats').innerHTML = [
+    {l:'Patients Today',v:'12',i:'🛏'},{l:'Reports Filed',v:'8',i:'📋'},
+    {l:'Diagnoses (AI-assisted)',v:'5',i:'🤖'},{l:'On-duty Hours',v:'9h 22m',i:'⏱'},
+  ].map(x =>
+    `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);">
+      <div style="display:flex;align-items:center;gap:9px;"><span style="font-size:15px;">${x.i}</span><span style="font-size:12px;color:var(--t2);font-family:var(--mono);">${x.l}</span></div>
+      <span style="font-size:13px;font-weight:700;font-family:var(--mono);color:var(--g);">${x.v}</span>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════
+function renderSettings() {
+  const alerts = ['Critical Vitals Alert','New Patient Admission','Lab Report Ready','Medication Reminders','AI Diagnosis Complete'];
+  document.getElementById('alertToggles').innerHTML = alerts.map((a,i) =>
+    `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;">
+      <span style="font-size:12px;font-family:var(--mono);color:var(--t2);">${a}</span>
+      <div style="width:36px;height:20px;background:${i<4?'var(--g)':'rgba(255,255,255,.1)'};border-radius:10px;cursor:pointer;position:relative;transition:background .3s;" onclick="togAlert(this)">
+        <div style="width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;left:${i<4?'18px':'2px'};transition:left .3s;"></div>
+      </div>
+    </div>`
+  ).join('');
+
+  document.getElementById('sysInfo').innerHTML = [
+    {l:'SYNAPSE Version',v:'v3.0.0'},
+    {l:'AI Model',v:'Claude Sonnet'},
+    {l:'Database',v:'Connected ✓'},
+    {l:'HL7 FHIR',v:'R4 Compliant'},
+    {l:'Storage',v:'3.2 TB / 10 TB'},
+    {l:'Uptime',v:'99.97%'},
+  ].map(x =>
+    `<div style="display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);">
+      <span style="color:var(--t3);">${x.l}</span>
+      <span style="color:var(--g);">${x.v}</span>
+    </div>`
+  ).join('');
+}
+
+function togAlert(el) {
+  const on = el.style.background.includes('var(--g)');
+  el.style.background = on ? 'rgba(255,255,255,.1)' : 'var(--g)';
+  el.querySelector('div').style.left = on ? '2px' : '18px';
+  showToast(on ? 'Alert disabled' : 'Alert enabled', 'info');
+}
+
+// ══════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('overlay')) e.target.classList.remove('open');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.overlay.open').forEach(m => m.classList.remove('open'));
+});
+
+function showToast(msg, type='info') {
+  const c = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = `toast ${type === 'err' ? 'err' : type === 'warn' ? 'warn' : ''}`;
+  const icons = {success:'◉',err:'✕',warn:'⚠',info:'ℹ'};
+  el.innerHTML = `<span style="color:${type==='err'?'var(--red)':type==='warn'?'var(--gold)':'var(--g)'};">${icons[type]||'ℹ'}</span>${msg}`;
+  c.appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transform='translateX(40px)'; el.style.transition='all .3s'; setTimeout(() => el.remove(), 300); }, 3200);
+}
+
+function gSearch(v) {
+  if (v.length > 2) showToast(`Searching for "${v}"`, 'info');
+}
+</script>
+</body>
+</html>

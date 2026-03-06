@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gadget Store - E-Commerce Landing Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .hero {
+            background-image: url('https://via.placeholder.com/1200x400?text=Gadgets+for+Everyone'); /* Replace with your image URL */
+            background-size: cover;
+            background-position: center;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+        .hero h1 {
+            font-size: 3em;
+            margin: 0;
+        }
+        .hero p {
+            font-size: 1.5em;
+        }
+        .cta-button {
+            background-color: #ff5722;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+            margin-top: 20px;
+            display: inline-block;
+        }
+        .products {
+            padding: 50px 20px;
+            text-align: center;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .product {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+        }
+        .product img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .product h3 {
+            margin: 10px 0;
+        }
+        .product p {
+            color: #777;
+        }
+        .add-to-cart {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .cart {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 250px;
+            display: none;
+        }
+        .cart.show {
+            display: block;
+        }
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Gadget Store</h1>
+        <p>Your one-stop shop for the latest gadgets!</p>
+    </header>
+
+    <section class="hero">
+        <div>
+            <h1>Discover Amazing Gadgets</h1>
+            <p>Shop the best deals on phones, laptops, and more.</p>
+            <a href="#products" class="cta-button">Shop Now</a>
+        </div>
+    </section>
+
+    <section id="products" class="products">
+        <h2>Featured Products</h2>
+        <div class="product-grid">
+            <div class="product">
+                <img src="https://via.placeholder.com/250x200?text=Smartphone" alt="Smartphone">
+                <h3>Latest Smartphone</h3>
+                <p>$299</p>
+                <button class="add-to-cart" data-name="Smartphone" data-price="299">Add to Cart</button>
+            </div>
+            <div class="product">
+                <img src="https://via.placeholder.com/250x200?text=Laptop" alt="Laptop">
+                <h3>Gaming Laptop</h3>
+                <p>$999</p>
+                <button class="add-to-cart" data-name="Gaming Laptop" data-price="999">Add to Cart</button>
+            </div>
+            <div class="product">
+                <img src="https://via.placeholder.com/250x200?text=Headphones" alt="Headphones">
+                <h3>Wireless Headphones</h3>
+                <p>$149</p>
+                <button class="add-to-cart" data-name="Wireless Headphones" data-price="149">Add to Cart</button>
+            </div>
+            <div class="product">
+                <img src="https://via.placeholder.com/250x200?text=Tablet" alt="Tablet">
+                <h3>Android Tablet</h3>
+                <p>$199</p>
+                <button class="add-to-cart" data-name="Android Tablet" data-price="199">Add to Cart</button>
+            </div>
+        </div>
+    </section>
+
+    <div class="cart" id="cart">
+        <h3>Your Cart</h3>
+        <ul id="cart-items"></ul>
+        <p>Total: $<span id="total">0</span></p>
+        <button onclick="checkout()">Checkout</button>
+    </div>
+
+    <footer>
+        <p>&copy; 2023 Gadget Store. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let cart = [];
+        let total = 0;
+
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', () => {
+                const name = button.getAttribute('data-name');
+                const price = parseFloat(button.getAttribute('data-price'));
+                cart.push({ name, price });
+                total += price;
+                updateCart();
+                document.getElementById('cart').classList.add('show');
+            });
+        });
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            cartItems.innerHTML = '';
+            cart.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = `${item.name} - $${item.price}`;
+                cartItems.appendChild(li);
+            });
+            document.getElementById('total').textContent = total.toFixed(2);
+        }
+
+        function checkout() {
+            alert('Checkout functionality not implemented. In a real site, this would redirect to payment.');
+        }
+    </script>
+</body>
+</html>
